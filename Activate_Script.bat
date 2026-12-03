@@ -1,26 +1,18 @@
-@setlocal DisableDelayedExpansion
 @echo off
-
+setlocal EnableExtensions DisableDelayedExpansion
 title Backup and Restore [WINDOWS-OFFICE] - Manh Cuong Nguyen.
-::Get APIkey From https://khoatoantin.com/pidms
+
+:: 1. Kiểm tra và tự động nâng quyền Administrator (Chuẩn PowerShell, không dùng VBS)
+fltmc >nul 2>&1 || (
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process cmd.exe -ArgumentList '/c \"\"%~f0\"\"' -Verb RunAs"
+    exit /b
+)
+
+:: 2. Đặt thư mục làm việc về đúng vị trí file .bat (Tránh lỗi đường dẫn)
+cd /d "%~dp0"
+
+:: 3. Khai báo API Key
 set "apikey=nVHBz3RIsHpXHofLv3B89iFK8"
->nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
-if '%errorlevel%' NEQ '0' (
-    goto goUAC 
-) else (
- goto goADMIN )
-
-:goUAC
-    echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
-    set params = %*:"=""
-    echo UAC.ShellExecute "cmd.exe", "/c %~s0 %params%", "", "runas", 1 >> "%temp%\getadmin.vbs"
-    "%temp%\getadmin.vbs"
-    del "%temp%\getadmin.vbs"
-    exit /B
-
-:goADMIN
-    pushd "%CD%"
-    CD /D "%~dp0"
 
 :Menu
 cls
